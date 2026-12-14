@@ -69,6 +69,7 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 <button id="swpTab" onclick="show('swp')">SWP</button>
 <button id="lumpTab" onclick="show('lump')">Lumpsum</button>
 <button id="stepTab" onclick="show('step')">Step-up SIP</button>
+  <button id="goalTab" onclick="show('goal')">Goal Planner</button>
 </div>
 
 <!-- SIP -->
@@ -185,7 +186,43 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 <p class="hint" id="stepLast"></p>
 </div>
 </section>
+<!-- GOAL PLANNER -->
+<section class="panel hidden" id="goalPanel">
+  <h2>Goal-Based Calculator</h2>
+  <p>Plan your financial goals and calculate how much you need to invest.</p>
 
+  <div class="field">
+    <label>Target Amount (₹)</label>
+    <input type="number" id="goalAmount" value="10000000" min="1" oninput="calcGoal()">
+  </div>
+
+  <div class="field">
+    <label>Investment Period (Years)</label>
+    <input type="number" id="goalYears" value="20" min="1" max="60" oninput="calcGoal()">
+  </div>
+
+  <div class="field">
+    <label>Expected Annual Return (%)</label>
+    <input type="number" id="goalRate" value="12" min="0" max="50" step="0.5" oninput="calcGoal()">
+  </div>
+
+  <div class="result">
+    <h3>Investment Required</h3>
+    <div class="amount" id="goalSIP">₹0</div>
+    <p>Required Monthly SIP</p>
+
+    <div class="stats">
+      <div class="stat">
+        <small>Required Lumpsum</small>
+        <strong id="goalLump">₹0</strong>
+      </div>
+      <div class="stat">
+        <small>Target Amount</small>
+        <strong id="goalTarget">₹0</strong>
+      </div>
+    </div>
+  </div>
+</section>
 <p class="note">
 Disclaimer: These calculators provide estimates based on the assumptions entered. Actual investment returns are not guaranteed. Market-linked investments carry risk. Taxes, fees and inflation are not included. This website provides educational calculations, not investment advice.
 </p>
@@ -213,7 +250,7 @@ function sync(a,b){
 document.getElementById(b).value=document.getElementById(a).value;
 }
 function show(type){
-['sip','swp','lump','step'].forEach(t=>{
+['sip','swp','lump','step','goal'].forEach(t=>{
 document.getElementById(t+'Panel').classList.toggle('hidden',t!==type);
 document.getElementById(t+'Tab').classList.toggle('active',t===type);
 });
@@ -300,11 +337,34 @@ document.getElementById('stepGain').textContent=money(balance-invested);
 document.getElementById('stepLast').textContent=
 'Monthly SIP in the final year: '+money(currentSIP);
 }
+function calcGoal(){
+  let target=val('goalAmount');
+  let years=val('goalYears');
+  let rate=val('goalRate');
 
+  if(!validPositive(['goalAmount','goalYears']) ||
+     !validRate('goalRate')){
+    document.getElementById('goalSIP').textContent='Enter valid values';
+    return;
+  }
+
+  let n=years*12;
+  let monthlyRate=Math.pow(1+rate/100,1/12)-1;
+
+  let factor=monthlyRate===0?n:
+    ((Math.pow(1+monthlyRate,n)-1)/monthlyRate)*(1+monthlyRate);
+
+  let sip=target/factor;
+  let lump=target/Math.pow(1+rate/100,years);
+
+  document.getElementById('goalSIP').textContent=money(sip);
+  document.getElementById('goalLump').textContent=money(lump);
+  document.getElementById('goalTarget').textContent=money(target);
+}
 calcSIP();
 calcSWP();
 calcLump();
-calcStep();
+calcStep();calcGoal();
 </script>
 </body>
 </html>
