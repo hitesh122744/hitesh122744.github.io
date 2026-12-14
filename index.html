@@ -4,10 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Free SIP, SWP and Lumpsum investment calculators for India. Estimate your investment growth and withdrawal balance.">
+<meta name="description" content="Free SIP, SWP, Lumpsum and Step-up SIP calculators for Indian investors.">
 <meta name="theme-color" content="#102d25">
-<title>Investment Calculator India | SIP, SWP & Lumpsum</title>
-
+<title>Investment Calculator India | SIP, SWP, Lumpsum</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
@@ -19,8 +18,8 @@ nav{max-width:1050px;margin:auto;display:flex;justify-content:space-between;alig
 .hero h1{font-size:30px;margin:0 0 12px}
 .hero p{color:#64748b;line-height:1.6}
 .container{max-width:850px;margin:15px auto;padding:15px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
-.tabs button{padding:14px 5px;border:0;border-radius:10px;background:#e2e8f0;font-size:15px;font-weight:bold}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.tabs button{padding:14px 4px;border:0;border-radius:10px;background:#e2e8f0;font-size:14px;font-weight:bold}
 .tabs button.active{background:#16845c;color:white}
 .panel{background:white;padding:23px;border-radius:16px;box-shadow:0 4px 18px #102d2510}
 .panel h2{margin-top:0}
@@ -29,27 +28,26 @@ nav{max-width:1050px;margin:auto;display:flex;justify-content:space-between;alig
 .field input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
 .field input:focus{outline:2px solid #16845c;border-color:transparent}
 .field input[type=range]{padding:0;margin-top:12px;accent-color:#16845c}
-.hint{font-size:12px;color:#64748b;margin-top:6px}
 .result{background:#eaf8f0;padding:19px;border-radius:12px;margin-top:18px}
 .result h3{margin:0 0 9px;color:#176b49}
-.amount{font-size:29px;font-weight:bold;color:#126443;overflow-wrap:anywhere}
+.amount{font-size:28px;font-weight:bold;color:#126443;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
 .stat{background:#f1f5f9;padding:14px;border-radius:10px}
 .stat small{display:block;color:#64748b;margin-bottom:7px}
 .stat strong{font-size:17px;overflow-wrap:anywhere}
 .note{font-size:12px;color:#64748b;line-height:1.7;margin-top:22px}
-footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
+.hint{font-size:12px;color:#64748b;line-height:1.6}
 .hidden{display:none}
+footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 @media(max-width:500px){
 .hero h1{font-size:25px}
 .panel{padding:17px}
-.tabs button{font-size:13px}
-.amount{font-size:25px}
+.tabs button{font-size:12px;padding:13px 2px}
+.amount{font-size:24px}
 .stats{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -70,29 +68,26 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 <button id="sipTab" class="active" onclick="show('sip')">SIP</button>
 <button id="swpTab" onclick="show('swp')">SWP</button>
 <button id="lumpTab" onclick="show('lump')">Lumpsum</button>
+<button id="stepTab" onclick="show('step')">Step-up SIP</button>
 </div>
 
-<!-- SIP CALCULATOR -->
+<!-- SIP -->
 <section class="panel" id="sipPanel">
 <h2>SIP Calculator</h2>
 <p>Calculate the estimated future value of your monthly investment.</p>
-
 <div class="field">
 <label>Monthly Investment (₹)</label>
 <input id="sipAmount" type="number" value="5000" min="1" oninput="sync('sipAmount','sipRange');calcSIP()">
 <input id="sipRange" type="range" min="500" max="100000" step="500" value="5000" oninput="sync('sipRange','sipAmount');calcSIP()">
 </div>
-
 <div class="field">
 <label>Expected Annual Return (%)</label>
 <input id="sipRate" type="number" value="12" min="0" max="50" step="0.5" oninput="calcSIP()">
 </div>
-
 <div class="field">
 <label>Investment Period (Years)</label>
 <input id="sipYears" type="number" value="20" min="1" max="50" oninput="calcSIP()">
 </div>
-
 <div class="result">
 <h3>Estimated Future Value</h3>
 <div class="amount" id="sipTotal">₹0</div>
@@ -103,31 +98,26 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 </div>
 </section>
 
-<!-- SWP CALCULATOR -->
+<!-- SWP -->
 <section class="panel hidden" id="swpPanel">
 <h2>SWP Calculator</h2>
 <p>Estimate your remaining investment after regular monthly withdrawals.</p>
-
 <div class="field">
 <label>Initial Investment (₹)</label>
 <input id="swpAmount" type="number" value="1000000" min="1" oninput="calcSWP()">
 </div>
-
 <div class="field">
 <label>Monthly Withdrawal (₹)</label>
 <input id="swpMonthly" type="number" value="6000" min="1" oninput="calcSWP()">
 </div>
-
 <div class="field">
 <label>Expected Annual Return (%)</label>
 <input id="swpRate" type="number" value="8" min="0" max="50" step="0.5" oninput="calcSWP()">
 </div>
-
 <div class="field">
 <label>Withdrawal Period (Years)</label>
 <input id="swpYears" type="number" value="20" min="1" max="50" oninput="calcSWP()">
 </div>
-
 <div class="result">
 <h3>Estimated Remaining Balance</h3>
 <div class="amount" id="swpTotal">₹0</div>
@@ -139,26 +129,22 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 </div>
 </section>
 
-<!-- LUMPSUM CALCULATOR -->
+<!-- LUMPSUM -->
 <section class="panel hidden" id="lumpPanel">
 <h2>Lumpsum Calculator</h2>
 <p>Calculate the estimated future value of a one-time investment.</p>
-
 <div class="field">
 <label>Initial Investment (₹)</label>
 <input id="lumpAmount" type="number" value="100000" min="1" oninput="calcLump()">
 </div>
-
 <div class="field">
 <label>Expected Annual Return (%)</label>
 <input id="lumpRate" type="number" value="12" min="0" max="50" step="0.5" oninput="calcLump()">
 </div>
-
 <div class="field">
 <label>Investment Period (Years)</label>
 <input id="lumpYears" type="number" value="10" min="1" max="50" oninput="calcLump()">
 </div>
-
 <div class="result">
 <h3>Estimated Future Value</h3>
 <div class="amount" id="lumpTotal">₹0</div>
@@ -169,10 +155,40 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 </div>
 </section>
 
-<p class="note">
-Disclaimer: These calculators provide estimates based on the return assumptions entered. Actual investment returns are not guaranteed. Market-linked investments carry risk. Taxes, fees and inflation are not included. This website provides educational calculations, not investment advice.
-</p>
+<!-- STEP-UP SIP -->
+<section class="panel hidden" id="stepPanel">
+<h2>Step-up SIP Calculator</h2>
+<p>Calculate your future wealth by increasing your monthly SIP every year.</p>
+<div class="field">
+<label>Starting Monthly SIP (₹)</label>
+<input id="stepAmount" type="number" value="5000" min="1" oninput="calcStep()">
+</div>
+<div class="field">
+<label>Annual SIP Increase (%)</label>
+<input id="stepIncrease" type="number" value="10" min="0" max="100" step="1" oninput="calcStep()">
+</div>
+<div class="field">
+<label>Expected Annual Return (%)</label>
+<input id="stepRate" type="number" value="12" min="0" max="50" step="0.5" oninput="calcStep()">
+</div>
+<div class="field">
+<label>Investment Period (Years)</label>
+<input id="stepYears" type="number" value="20" min="1" max="50" oninput="calcStep()">
+</div>
+<div class="result">
+<h3>Estimated Future Value</h3>
+<div class="amount" id="stepTotal">₹0</div>
+<div class="stats">
+<div class="stat"><small>Total Invested</small><strong id="stepInvested">₹0</strong></div>
+<div class="stat"><small>Estimated Returns</small><strong id="stepGain">₹0</strong></div>
+</div>
+<p class="hint" id="stepLast"></p>
+</div>
+</section>
 
+<p class="note">
+Disclaimer: These calculators provide estimates based on the assumptions entered. Actual investment returns are not guaranteed. Market-linked investments carry risk. Taxes, fees and inflation are not included. This website provides educational calculations, not investment advice.
+</p>
 </main>
 
 <footer>
@@ -180,115 +196,115 @@ Disclaimer: These calculators provide estimates based on the return assumptions 
 </footer>
 
 <script>
-const money = n => new Intl.NumberFormat('en-IN',{
-style:'currency',
-currency:'INR',
-maximumFractionDigits:0
+const money=n=>new Intl.NumberFormat('en-IN',{
+style:'currency',currency:'INR',maximumFractionDigits:0
 }).format(Math.max(0,n));
 
 function val(id){
 return Number(document.getElementById(id).value);
 }
-
-function valid(ids){
+function validPositive(ids){
 return ids.every(id=>{
-const el=document.getElementById(id);
-const n=Number(el.value);
-return el.value.trim()!=='' && Number.isFinite(n) && n>0;
+let e=document.getElementById(id);
+return e.value.trim()!=='' && Number.isFinite(Number(e.value)) && Number(e.value)>0;
 });
 }
-
 function sync(a,b){
 document.getElementById(b).value=document.getElementById(a).value;
 }
-
 function show(type){
-['sip','swp','lump'].forEach(t=>{
+['sip','swp','lump','step'].forEach(t=>{
 document.getElementById(t+'Panel').classList.toggle('hidden',t!==type);
 document.getElementById(t+'Tab').classList.toggle('active',t===type);
 });
 }
-
-function calcSIP(){
-const ids=['sipAmount','sipRate','sipYears'];
-const output=document.getElementById('sipTotal');
-
-if(!valid(['sipAmount','sipYears']) || !Number.isFinite(val('sipRate')) || val('sipRate')<0 || val('sipRate')>50 || val('sipYears')>50){
-output.textContent='Enter valid values';
-return;
+function validRate(id,max=50){
+let e=document.getElementById(id);
+return e.value.trim()!=='' && Number.isFinite(Number(e.value)) && val(id)>=0 && val(id)<=max;
 }
 
-let p=val('sipAmount');
-let r=val('sipRate');
-let y=val('sipYears');
-let n=y*12;
-let i=r/1200;
-
-// SIP contributions assumed at the beginning of each month.
+function calcSIP(){
+let p=val('sipAmount'),r=val('sipRate'),y=val('sipYears');
+if(!validPositive(['sipAmount','sipYears'])||!validRate('sipRate')||y>50){
+document.getElementById('sipTotal').textContent='Enter valid values';return;
+}
+let n=y*12,i=r/1200;
 let total=i===0?p*n:p*((Math.pow(1+i,n)-1)/i)*(1+i);
 let invested=p*n;
-
-output.textContent=money(total);
+document.getElementById('sipTotal').textContent=money(total);
 document.getElementById('sipInvested').textContent=money(invested);
 document.getElementById('sipGain').textContent=money(total-invested);
 }
 
 function calcSWP(){
-let balance=val('swpAmount');
-let withdrawal=val('swpMonthly');
-let rate=val('swpRate');
-let years=val('swpYears');
-
-if(!valid(['swpAmount','swpMonthly','swpYears']) || !Number.isFinite(rate) || rate<0 || rate>50 || years>50){
-document.getElementById('swpTotal').textContent='Enter valid values';
-return;
+let initial=val('swpAmount'),w=val('swpMonthly'),r=val('swpRate'),y=val('swpYears');
+if(!validPositive(['swpAmount','swpMonthly','swpYears'])||!validRate('swpRate')||y>50){
+document.getElementById('swpTotal').textContent='Enter valid values';return;
 }
-
-let monthlyRate=Math.pow(1+rate/100,1/12)-1;
-let totalWithdrawn=0;
-let months=years*12;
-
-for(let m=0;m<months;m++){
+let balance=initial,withdrawn=0;
+let monthlyRate=Math.pow(1+r/100,1/12)-1;
+for(let m=0;m<y*12;m++){
 balance*=1+monthlyRate;
-let taken=Math.min(balance,withdrawal);
+let taken=Math.min(balance,w);
 balance-=taken;
-totalWithdrawn+=taken;
+withdrawn+=taken;
 if(balance<=0)break;
 }
-
 document.getElementById('swpTotal').textContent=money(balance);
-document.getElementById('swpWithdrawn').textContent=money(totalWithdrawn);
-document.getElementById('swpInvested').textContent=money(val('swpAmount'));
-
+document.getElementById('swpWithdrawn').textContent=money(withdrawn);
+document.getElementById('swpInvested').textContent=money(initial);
 document.getElementById('swpStatus').textContent=
-balance<=0.01?
-'Your investment may be exhausted before the selected period ends.':
-'Estimated balance after the selected withdrawal period.';
+balance<=0.01?'Your investment may be exhausted before the selected period ends.':'Estimated balance after the selected withdrawal period.';
 }
 
 function calcLump(){
-let p=val('lumpAmount');
-let r=val('lumpRate');
-let y=val('lumpYears');
-
-if(!valid(['lumpAmount','lumpYears']) || !Number.isFinite(r) || r<0 || r>50 || y>50){
-document.getElementById('lumpTotal').textContent='Enter valid values';
-return;
+let p=val('lumpAmount'),r=val('lumpRate'),y=val('lumpYears');
+if(!validPositive(['lumpAmount','lumpYears'])||!validRate('lumpRate')||y>50){
+document.getElementById('lumpTotal').textContent='Enter valid values';return;
 }
-
-// Annual compounding assumption.
 let total=p*Math.pow(1+r/100,y);
-let gain=total-p;
-
 document.getElementById('lumpTotal').textContent=money(total);
 document.getElementById('lumpInvested').textContent=money(p);
-document.getElementById('lumpGain').textContent=money(gain);
+document.getElementById('lumpGain').textContent=money(total-p);
+}
+
+function calcStep(){
+let starting=val('stepAmount');
+let increase=val('stepIncrease');
+let rate=val('stepRate');
+let years=val('stepYears');
+
+if(!validPositive(['stepAmount','stepYears'])||
+!validRate('stepRate')||
+!Number.isFinite(increase)||increase<0||increase>100||years>50){
+document.getElementById('stepTotal').textContent='Enter valid values';return;
+}
+
+let monthlyRate=Math.pow(1+rate/100,1/12)-1;
+let balance=0;
+let invested=0;
+let currentSIP=starting;
+
+for(let month=0;month<years*12;month++){
+if(month>0 && month%12===0){
+currentSIP*=1+increase/100;
+}
+balance+=currentSIP;
+invested+=currentSIP;
+balance*=1+monthlyRate;
+}
+
+document.getElementById('stepTotal').textContent=money(balance);
+document.getElementById('stepInvested').textContent=money(invested);
+document.getElementById('stepGain').textContent=money(balance-invested);
+document.getElementById('stepLast').textContent=
+'Monthly SIP in the final year: '+money(currentSIP);
 }
 
 calcSIP();
 calcSWP();
 calcLump();
+calcStep();
 </script>
-
 </body>
 </html>
