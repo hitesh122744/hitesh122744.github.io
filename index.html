@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free SIP and SWP investment calculators for India. Plan your investments and monthly withdrawals.">
+<title>Investment Calculator India | SIP & SWP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
+header{background:#102d25;color:white;padding:22px 16px}
+nav{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:#55df9b}
+.hero{text-align:center;padding:35px 15px 20px}
+.hero h1{font-size:29px;margin:0 0 12px}
+.hero p{color:#64748b;line-height:1.6}
+.container{max-width:850px;margin:15px auto;padding:15px}
+.tabs{display:flex;gap:10px;margin-bottom:18px}
+.tabs button{flex:1;padding:14px;border:0;border-radius:10px;background:#e2e8f0;font-size:16px;font-weight:bold}
+.tabs button.active{background:#16845c;color:white}
+.panel{background:white;padding:22px;border-radius:16px;box-shadow:0 4px 18px #102d2510}
+.field{margin-bottom:20px}
+.field label{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:9px}
+.field input[type=number]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+input[type=range]{width:100%;accent-color:#16845c;margin-top:10px}
+.hint{font-size:12px;color:#64748b;margin-top:5px}
+.result{background:#eaf8f0;padding:18px;border-radius:12px;margin-top:12px}
+.result h3{margin:0 0 8px;color:#176b49}
+.amount{font-size:29px;font-weight:bold;color:#126443}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.stat{background:#f1f5f9;padding:14px;border-radius:10px}
+.stat small{display:block;color:#64748b;margin-bottom:7px}
+.stat strong{font-size:17px}
+.note{font-size:12px;color:#64748b;line-height:1.6;margin-top:20px}
+footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
+@media(max-width:500px){.hero h1{font-size:24px}.panel{padding:16px}.stats{grid-template-columns:1fr 1fr}.amount{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+<nav>
+<div class="logo">Investment <span>Calculator</span></div>
+<div>INDIA 🇮🇳</div>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Plan Your Financial Future</h1>
+<p>Free SIP & SWP Calculators for smarter investment planning.</p>
+</section>
+
+<main class="container">
+<div class="tabs">
+<button id="sipTab" class="active" onclick="show('sip')">SIP Calculator</button>
+<button id="swpTab" onclick="show('swp')">SWP Calculator</button>
+</div>
+
+<section class="panel" id="sipPanel">
+<h2>SIP Calculator</h2>
+<p>Calculate the estimated future value of your monthly investment.</p>
+
+<div class="field">
+<label>Monthly Investment (₹)</label>
+<input id="sipAmount" type="number" value="5000" min="1" oninput="sync('sipAmount','sipRange');calcSIP()">
+<input id="sipRange" type="range" min="500" max="100000" step="500" value="5000" oninput="sync('sipRange','sipAmount');calcSIP()">
+</div>
+
+<div class="field">
+<label>Expected Annual Return (%)</label>
+<input id="sipRate" type="number" value="12" min="0" max="50" step="0.5" oninput="calcSIP()">
+</div>
+
+<div class="field">
+<label>Investment Period (Years)</label>
+<input id="sipYears" type="number" value="20" min="1" max="50" oninput="calcSIP()">
+</div>
+
+<div class="result">
+<h3>Estimated Future Value</h3>
+<div class="amount" id="sipTotal">₹0</div>
+<div class="stats">
+<div class="stat"><small>Total Invested</small><strong id="sipInvested">₹0</strong></div>
+<div class="stat"><small>Estimated Returns</small><strong id="sipGain">₹0</strong></div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="swpPanel" style="display:none">
+<h2>SWP Calculator</h2>
+<p>Estimate how your investment may change with regular monthly withdrawals.</p>
+
+<div class="field">
+<label>Initial Investment (₹)</label>
+<input id="swpAmount" type="number" value="1000000" min="1" oninput="calcSWP()">
+</div>
+
+<div class="field">
+<label>Monthly Withdrawal (₹)</label>
+<input id="swpMonthly" type="number" value="6000" min="1" oninput="calcSWP()">
+</div>
+
+<div class="field">
+<label>Expected Annual Return (%)</label>
+<input id="swpRate" type="number" value="8" min="0" max="50" step="0.5" oninput="calcSWP()">
+</div>
+
+<div class="field">
+<label>Withdrawal Period (Years)</label>
+<input id="swpYears" type="number" value="20" min="1" max="50" oninput="calcSWP()">
+</div>
+
+<div class="result">
+<h3>Estimated Remaining Balance</h3>
+<div class="amount" id="swpTotal">₹0</div>
+<div class="stats">
+<div class="stat"><small>Total Withdrawn</small><strong id="swpWithdrawn">₹0</strong></div>
+<div class="stat"><small>Initial Investment</small><strong id="swpInvested">₹0</strong></div>
+</div>
+<p class="hint" id="swpStatus"></p>
+</div>
+</section>
+
+<p class="note">
+Disclaimer: These calculators provide estimates based on the return assumptions entered. Actual mutual fund returns are market-linked and not guaranteed. Taxes, fees and inflation are not included. This website provides educational calculations, not investment advice.
+</p>
+</main>
+
+<footer>
+© 2026 Investment Calculator India. All rights reserved.
+</footer>
+
+<script>
+const money = n => new Intl.NumberFormat('en-IN',{
+style:'currency',currency:'INR',maximumFractionDigits:0
+}).format(Math.max(0,n));
+
+function val(id){
+return Number(document.getElementById(id).value);
+}
+function sync(a,b){
+document.getElementById(b).value=document.getElementById(a).value;
+}
+function show(type){
+document.getElementById('sipPanel').style.display=type==='sip'?'block':'none';
+document.getElementById('swpPanel').style.display=type==='swp'?'block':'none';
+document.getElementById('sipTab').classList.toggle('active',type==='sip');
+document.getElementById('swpTab').classList.toggle('active',type==='swp');
+}
+
+function calcSIP(){
+let p=val('sipAmount'),r=val('sipRate'),y=val('sipYears');
+if(p<=0||r<0||r>50||y<=0||y>50){
+document.getElementById('sipTotal').textContent='Enter valid values';
+return;
+}
+let n=y*12, i=r/1200;
+let total=i===0?p*n:p*((Math.pow(1+i,n)-1)/i)*(1+i);
+let invested=p*n;
+document.getElementById('sipTotal').textContent=money(total);
+document.getElementById('sipInvested').textContent=money(invested);
+document.getElementById('sipGain').textContent=money(total-invested);
+}
+
+function calcSWP(){
+let balance=val('swpAmount');
+let withdrawal=val('swpMonthly');
+let rate=val('swpRate');
+let years=val('swpYears');
+if(balance<=0||withdrawal<=0||rate<0||rate>50||years<=0||years>50){
+document.getElementById('swpTotal').textContent='Enter valid values';
+return;
+}
+let monthlyRate=Math.pow(1+rate/100,1/12)-1;
+let totalWithdrawn=0;
+let months=years*12;
+for(let m=0;m<months;m++){
+balance*=1+monthlyRate;
+let taken=Math.min(balance,withdrawal);
+balance-=taken;
+totalWithdrawn+=taken;
+if(balance<=0)break;
+}
+document.getElementById('swpTotal').textContent=money(balance);
+document.getElementById('swpWithdrawn').textContent=money(totalWithdrawn);
+document.getElementById('swpInvested').textContent=money(val('swpAmount'));
+document.getElementById('swpStatus').textContent=
+balance<=0?'Your investment may be exhausted before the selected period ends.':'Estimated balance after the selected withdrawal period.';
+}
+
+calcSIP();
+calcSWP();
+</script>
+</body>
+</html>
