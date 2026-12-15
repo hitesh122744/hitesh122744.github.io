@@ -70,6 +70,7 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 <button id="lumpTab" onclick="show('lump')">Lumpsum</button>
 <button id="stepTab" onclick="show('step')">Step-up SIP</button>
   <button id="goalTab" onclick="show('goal')">Goal Planner</button>
+  <button id="fdTab" onclick="show('fd')">FD Calculator</button>
 </div>
 
 <!-- SIP -->
@@ -223,6 +224,58 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
     </div>
   </div>
 </section>
+ <!-- FD CALCULATOR -->
+<section class="panel hidden" id="fdPanel">
+  <h2>FD Calculator</h2>
+  <p>Calculate your fixed deposit interest and maturity amount.</p>
+
+  <div class="field">
+    <label>Deposit Amount (₹)</label>
+    <input type="number" id="fdAmount" value="100000" min="1">
+  </div>
+
+  <div class="field">
+    <label>Annual Interest Rate (%)</label>
+    <input type="number" id="fdRate" value="7" min="0" max="50" step="0.1">
+  </div>
+
+  <div class="field">
+    <label>Investment Period (Years)</label>
+    <input type="number" id="fdYears" value="1" min="0">
+  </div>
+
+  <div class="field">
+    <label>Additional Period (Months)</label>
+    <input type="number" id="fdMonths" value="0" min="0" max="11">
+  </div>
+
+  <div class="field">
+    <label>Interest Payout Option</label>
+    <select id="fdPayout">
+      <option value="cumulative">Cumulative (At Maturity)</option>
+      <option value="monthly">Monthly Payout</option>
+      <option value="quarterly">Quarterly Payout</option>
+      <option value="yearly">Yearly Payout</option>
+    </select>
+  </div>
+
+  <div class="result">
+    <h3>Estimated FD Result</h3>
+    <div class="amount" id="fdMaturity">₹0</div>
+    <p id="fdResultLabel">Estimated Maturity Amount</p>
+    <div class="stats">
+      <div class="stat">
+        <small>Deposit Amount</small>
+        <strong id="fdPrincipal">₹0</strong>
+      </div>
+      <div class="stat">
+        <small>Total Interest</small>
+        <strong id="fdInterest">₹0</strong>
+      </div>
+    </div>
+    <p class="hint" id="fdPayoutInfo"></p>
+  </div>
+</section> 
 <p class="note">
 Disclaimer: These calculators provide estimates based on the assumptions entered. Actual investment returns are not guaranteed. Market-linked investments carry risk. Taxes, fees and inflation are not included. This website provides educational calculations, not investment advice.
 </p>
@@ -250,7 +303,7 @@ function sync(a,b){
 document.getElementById(b).value=document.getElementById(a).value;
 }
 function show(type){
-['sip','swp','lump','step','goal'].forEach(t=>{
+['sip','swp','lump','step','goal','fd'].forEach(t=>{
 document.getElementById(t+'Panel').classList.toggle('hidden',t!==type);
 document.getElementById(t+'Tab').classList.toggle('active',t===type);
 });
@@ -337,7 +390,71 @@ document.getElementById('stepGain').textContent=money(balance-invested);
 document.getElementById('stepLast').textContent=
 'Monthly SIP in the final year: '+money(currentSIP);
 }
-function calcGoal(){
+
+function calcFD(){
+  let p=val('fdAmount');
+  let rate=val('fdRate');
+  let years=val('fdYears');
+  let months=val('fdMonths');
+  let payout=document.getElementById('fdPayout').value;
+  let totalMonths=years*12+months;
+
+  if(!Number.isFinite(p)||p<=0||
+     !Number.isFinite(rate)||rate<0||rate>50||
+     !Number.isInteger(years)||years<0||
+     !Number.isInteger(months)||months<0||months>11||
+     totalMonths<=0){
+
+    document.getElementById('fdMaturity').textContent='Enter valid details';
+    document.getElementById('fdPrincipal').textContent='₹0';
+    document.getElementById('fdInterest').textContent='₹0';
+    document.getElementById('fdPayoutInfo').textContent='';
+    return;
+  }
+
+  let interest=0;
+  let maturity=p;
+  let info='';
+
+  if(payout==='cumulative'){
+    let quarters=Math.floor(totalMonths/3);
+    let remainingMonths=totalMonths%3;
+
+    maturity=p*Math.pow(1+rate/400,quarters);
+    maturity=maturity*(1+rate/100*remainingMonths/12);
+    interest=maturity-p;
+
+    info='Estimated quarterly compounding. Interest is paid at maturity.';
+    document.getElementById('fdResultLabel').textContent='Estimated Maturity Amount';
+
+  }else{
+    interest=p*rate/100*totalMonths/12;
+
+    let frequency=1;
+    let label='yearly';
+
+    if(payout==='monthly'){
+      frequency=12;
+      label='monthly';
+    }else if(payout==='quarterly'){
+      frequency=4;
+      label='quarterly';
+    }
+
+    let periodicInterest=p*rate/100/frequency;
+
+    info='Estimated '+label+' interest payout: '+money(periodicInterest)+'. Total interest over the period: '+money(interest)+'. Principal is returned at maturity. Actual bank payout may vary.';
+
+    document.getElementById('fdResultLabel').textContent='Principal Returned at Maturity';
+  }
+
+  document.getElementById('fdMaturity').textContent=money(maturity);
+  document.getElementById('fdPrincipal').textContent=money(p);
+  document.getElementById('fdInterest').textContent=money(interest);
+  document.getElementById('fdPayoutInfo').textContent=info;
+}
+
+  function calcGoal(){
   let target=val('goalAmount');
   let years=val('goalYears');
   let rate=val('goalRate');
@@ -365,6 +482,9 @@ calcSIP();
 calcSWP();
 calcLump();
 calcStep();calcGoal();
+calcFD();  
+['fdAmount','fdRate','fdYears','fdMonths'].forEach(id=>document.getElementById(id).addEventListener('input',calcFD));
+document.getElementById('fdPayout').addEventListener('change',calcFD);
 </script>
 </body>
 </html>
