@@ -69,8 +69,9 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 <button id="swpTab" onclick="show('swp')">SWP</button>
 <button id="lumpTab" onclick="show('lump')">Lumpsum</button>
 <button id="stepTab" onclick="show('step')">Step-up SIP</button>
-  <button id="goalTab" onclick="show('goal')">Goal Planner</button>
-  <button id="fdTab" onclick="show('fd')">FD Calculator</button>
+<button id="goalTab" onclick="show('goal')">Goal Planner</button>
+<button id="fdTab" onclick="show('fd')">FD Calculator</button>
+<button id="rdTab" onclick="show('rd')">RD Calculator</button>
 </div>
 
 <!-- SIP -->
@@ -276,6 +277,48 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
     <p class="hint" id="fdPayoutInfo"></p>
   </div>
 </section> 
+<!-- RD CALCULATOR -->
+<section class="panel hidden" id="rdPanel">
+  <h2>RD Calculator</h2>
+  <p>Calculate your recurring deposit maturity amount and interest.</p>
+
+  <div class="field">
+    <label>Monthly Deposit (₹)</label>
+    <input type="number" id="rdAmount" value="1000" min="1">
+  </div>
+
+  <div class="field">
+    <label>Annual Interest Rate (%)</label>
+    <input type="number" id="rdRate" value="7" min="0" max="50" step="0.1">
+  </div>
+
+  <div class="field">
+    <label>Investment Period (Years)</label>
+    <input type="number" id="rdYears" value="1" min="0">
+  </div>
+
+  <div class="field">
+    <label>Additional Period (Months)</label>
+    <input type="number" id="rdMonths" value="0" min="0" max="11">
+  </div>
+
+  <div class="result">
+    <h3>Estimated RD Result</h3>
+    <div class="amount" id="rdMaturity">₹0</div>
+    <p>Estimated Maturity Amount</p>
+    <div class="stats">
+      <div class="stat">
+        <small>Total Invested</small>
+        <strong id="rdPrincipal">₹0</strong>
+      </div>
+      <div class="stat">
+        <small>Total Interest</small>
+        <strong id="rdInterest">₹0</strong>
+      </div>
+    </div>
+    <p class="hint" id="rdInfo"></p>
+  </div>
+</section>  
 <p class="note">
 Disclaimer: These calculators provide estimates based on the assumptions entered. Actual investment returns are not guaranteed. Market-linked investments carry risk. Taxes, fees and inflation are not included. This website provides educational calculations, not investment advice.
 </p>
@@ -303,7 +346,7 @@ function sync(a,b){
 document.getElementById(b).value=document.getElementById(a).value;
 }
 function show(type){
-['sip','swp','lump','step','goal','fd'].forEach(t=>{
+['sip','swp','lump','step','goal','fd','rd'].forEach(t=>{
 document.getElementById(t+'Panel').classList.toggle('hidden',t!==type);
 document.getElementById(t+'Tab').classList.toggle('active',t===type);
 });
@@ -453,7 +496,42 @@ function calcFD(){
   document.getElementById('fdInterest').textContent=money(interest);
   document.getElementById('fdPayoutInfo').textContent=info;
 }
+function calcRD(){
+  let p=val('rdAmount');
+  let rate=val('rdRate');
+  let years=val('rdYears');
+  let months=val('rdMonths');
+  let totalMonths=years*12+months;
 
+  if(!Number.isFinite(p)||p<=0||
+     !Number.isFinite(rate)||rate<0||rate>50||
+     !Number.isInteger(years)||years<0||
+     !Number.isInteger(months)||months<0||months>11||
+     totalMonths<=0){
+    document.getElementById('rdMaturity').textContent='Enter valid details';
+    document.getElementById('rdPrincipal').textContent='₹0';
+    document.getElementById('rdInterest').textContent='₹0';
+    document.getElementById('rdInfo').textContent='';
+    return;
+  }
+
+  let monthlyRate=rate/400;
+  let maturity=0;
+
+  for(let i=1;i<=totalMonths;i++){
+    let quarters=(totalMonths-i)/3;
+    maturity+=p*Math.pow(1+monthlyRate,quarters);
+  }
+
+  let principal=p*totalMonths;
+  let interest=maturity-principal;
+
+  document.getElementById('rdMaturity').textContent=money(maturity);
+  document.getElementById('rdPrincipal').textContent=money(principal);
+  document.getElementById('rdInterest').textContent=money(interest);
+  document.getElementById('rdInfo').textContent=
+    'Estimated quarterly compounding. Actual bank RD maturity may vary.';
+}
   function calcGoal(){
   let target=val('goalAmount');
   let years=val('goalYears');
@@ -482,9 +560,11 @@ calcSIP();
 calcSWP();
 calcLump();
 calcStep();calcGoal();
-calcFD();  
+calcFD();
+calcRD();  
 ['fdAmount','fdRate','fdYears','fdMonths'].forEach(id=>document.getElementById(id).addEventListener('input',calcFD));
 document.getElementById('fdPayout').addEventListener('change',calcFD);
+['rdAmount','rdRate','rdYears','rdMonths'].forEach(id=>document.getElementById(id).addEventListener('input',calcRD));
 </script>
 </body>
 </html>
