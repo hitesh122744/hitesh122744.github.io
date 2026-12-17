@@ -559,7 +559,7 @@ calcFD();
 calcRD();  
 ['fdAmount','fdRate','fdYears','fdMonths'].forEach(id=>document.getElementById(id).addEventListener('input',calcFD));
 document.getElementById('fdPayout').addEventListener('change',calcFD);
-['rdAmount'].forEach(id=>document.getElementById(id).addEventListener('input',calcRD));
+['rdAmount','rdOpenDate'].forEach(id=>document.getElementById(id).addEventListener('input',calcRD));
 </script>
 </body>
 </html>
