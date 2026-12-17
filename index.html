@@ -513,6 +513,26 @@ function calcRD(){
   }
 
   let quarterlyRate=rate/400;
+  let openingDate=document.getElementById('rdOpenDate').value;
+let maturityDateText='--';
+
+if(openingDate){
+  let d=new Date(openingDate+'T00:00:00');
+  let targetYear=d.getFullYear()+5;
+  let targetMonth=d.getMonth();
+  let targetDay=d.getDate();
+  let lastDay=new Date(targetYear,targetMonth+1,0).getDate();
+
+  let maturityDate=new Date(
+    targetYear,
+    targetMonth,
+    Math.min(targetDay,lastDay)
+  );
+
+  maturityDateText=maturityDate.toLocaleDateString('en-IN');
+}
+
+document.getElementById('rdMaturityDate').textContent=maturityDateText;
   let maturity=0;
 
   for(let i=1;i<=totalMonths;i++){
