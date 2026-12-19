@@ -283,12 +283,13 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 
   <div class="field">
     <label>Monthly Deposit (₹)</label>
-    <input type="number" id="rdAmount" value="1000" min="1">
+    <input type="number" id="rdAmount" value="1000" min="100" step="10" inputmode="numeric">
   </div>
 
 <div class="field">
   <label for="rdOpenDate">Account Opening Date</label>
   <input type="date" id="rdOpenDate" required>
+<p class="hint">Select the actual account opening date. Future dates are not allowed.</p>
 </div>
 
 
@@ -497,42 +498,68 @@ function calcFD(){
 }
 
 
+
 function calcRD(){
   let p=val('rdAmount');
   let rate=6.7;
   let totalMonths=60;
+  let openingDate=document.getElementById('rdOpenDate').value;
 
-  if(!Number.isFinite(p)||!Number.isInteger(p)||p<100||p%10!==0){
-    document.getElementById('rdMaturity').textContent='Enter valid deposit';
+  function showError(message){
+    document.getElementById('rdMaturity').textContent=message;
     document.getElementById('rdPrincipal').textContent='₹0';
     document.getElementById('rdInterest').textContent='₹0';
-    document.getElementById('rdInfo').textContent=
-      'Enter a monthly deposit of at least ₹100 in multiples of ₹10.';
+    document.getElementById('rdInfo').textContent=message;
+    document.getElementById('rdMaturityDate').textContent='--';
+  }
+
+  if(!Number.isFinite(p) || !Number.isInteger(p) || p<100 || p%10!==0){
+    showError('Enter a valid deposit of at least ₹100 in multiples of ₹10.');
     return;
   }
 
-  let quarterlyRate=rate/400;
-  let openingDate=document.getElementById('rdOpenDate').value;
-let maturityDateText='--';
+  if(!openingDate){
+    showError('Please select an account opening date.');
+    return;
+  }
 
-if(openingDate){
-  let d=new Date(openingDate+'T00:00:00');
-  let targetYear=d.getFullYear()+5;
-  let targetMonth=d.getMonth();
-  let targetDay=d.getDate();
+  let parts=openingDate.split('-').map(Number);
+  let year=parts[0], month=parts[1], day=parts[2];
+  let openDate=new Date(year,month-1,day);
+
+  if(
+    parts.length!==3 ||
+    openDate.getFullYear()!==year ||
+    openDate.getMonth()!==month-1 ||
+    openDate.getDate()!==day
+  ){
+    showError('Please enter a valid opening date.');
+    return;
+  }
+
+  let today=new Date();
+  today.setHours(0,0,0,0);
+
+  if(openDate>today){
+    showError('Future account opening dates are not allowed.');
+    return;
+  }
+
+  let targetYear=year+5;
+  let targetMonth=month-1;
   let lastDay=new Date(targetYear,targetMonth+1,0).getDate();
 
   let maturityDate=new Date(
     targetYear,
     targetMonth,
-    Math.min(targetDay,lastDay)
+    Math.min(day,lastDay)
   );
 
-  maturityDateText=maturityDate.toLocaleDateString('en-IN');
-}
+  document.getElementById('rdMaturityDate').textContent=
+    maturityDate.toLocaleDateString('en-IN');
 
-document.getElementById('rdMaturityDate').textContent=maturityDateText;
   let maturity=0;
+  let quarterlyRate=rate/400;
 
   for(let i=1;i<=totalMonths;i++){
     let quarters=(totalMonths-i+1)/3;
@@ -543,12 +570,17 @@ document.getElementById('rdMaturityDate').textContent=maturityDateText;
   let roundedMaturity=Math.round(maturity);
   let interest=roundedMaturity-principal;
 
+  let dueInfo=day<=15
+    ? 'Subsequent monthly instalments are due by the 15th.'
+    : 'Subsequent monthly instalments are due by the last working day.';
+
   document.getElementById('rdMaturity').textContent=money(roundedMaturity);
   document.getElementById('rdPrincipal').textContent=money(principal);
   document.getElementById('rdInterest').textContent=money(interest);
   document.getElementById('rdInfo').textContent=
-    'Estimated India Post RD maturity at 6.7% quarterly compounding for 60 timely monthly deposits. Actual maturity is subject to scheme rules and rounding.';
+    'Estimated India Post RD maturity at 6.7% quarterly compounding for 60 timely monthly deposits. Actual maturity may vary due to scheme rules, late payments and rounding. '+dueInfo;
 }
+
 
   function calcGoal(){
   let target=val('goalAmount');
