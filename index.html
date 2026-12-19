@@ -291,7 +291,11 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
   <input type="date" id="rdOpenDate" required>
 <p class="hint">Select the actual account opening date. Future dates are not allowed.</p>
 </div>
-
+<div class="field">
+  <label for="rdLateMonths">Late Installments (Months Delayed)</label>
+  <input type="text" id="rdLateMonths" placeholder="Example: 1,2,3">
+  <p class="hint">Enter delay months for each late installment, separated by commas.</p>
+</div>
 
 
 
@@ -313,7 +317,8 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
       </div>
     </div>
     <p class="hint" id="rdInfo"></p>
-  <p class="hint">
+  <p class="hint" id="rdLateFeeInfo"></p>
+    <p class="hint">
   Maturity Date:
   <strong id="rdMaturityDate">--</strong>
   </p>
@@ -573,12 +578,30 @@ function calcRD(){
   let dueInfo=day<=15
     ? 'Subsequent monthly instalments are due by the 15th.'
     : 'Subsequent monthly instalments are due by the last working day.';
+let lateText=document.getElementById('rdLateMonths').value.trim();
+let lateFee=0;
 
+if(lateText){
+  let delays=lateText.split(',').map(Number);
+if(delays.length>4){
+  showError('Maximum 4 delayed instalments are allowed.');
+  return;
+}
+  if(delays.some(m=>!Number.isInteger(m)||m<1)){
+    showError('Enter valid delay months separated by commas.');
+    return;
+  }
+
+  lateFee=delays.reduce((sum,m)=>sum+(p/100)*m,0);
+}
+
+document.getElementById('rdLateFeeInfo').textContent=
+  'Estimated Late Payment Fee: '+money(lateFee);
   document.getElementById('rdMaturity').textContent=money(roundedMaturity);
   document.getElementById('rdPrincipal').textContent=money(principal);
   document.getElementById('rdInterest').textContent=money(interest);
   document.getElementById('rdInfo').textContent=
-    'Estimated India Post RD maturity at 6.7% quarterly compounding for 60 timely monthly deposits. Actual maturity may vary due to scheme rules, late payments and rounding. '+dueInfo;
+    'Estimated India Post RD maturity at '+rate+'% quarterly compounding for 60 timely monthly deposits. Actual maturity may vary due to scheme rules, late payments and rounding. '+dueInfo;
 }
 
 
