@@ -681,9 +681,26 @@ const ratePeriod = RD_MATURITY_TABLE.find(item =>
 
   // Maturity date
   const maturityDate = rdGetMaturityDate(openDate);
-  const firstDueDate = openDate.getDate() <= 15
-  ? new Date(openDate.getFullYear(), openDate.getMonth() + 1, 15)
-  : new Date(openDate.getFullYear(), openDate.getMonth() + 2, 0);
+  
+const firstDueDate = openDate.getDate() <= 15
+  ? new Date(
+      openDate.getFullYear(),
+      openDate.getMonth() + 1,
+      15
+    )
+  : new Date(
+      openDate.getFullYear(),
+      openDate.getMonth() + 2,
+      0
+    );
+
+// Move Sunday deadline to previous working day
+if (openDate.getDate() > 15) {
+  while (firstDueDate.getDay() === 0) {
+    firstDueDate.setDate(firstDueDate.getDate() - 1);
+  }
+}
+
   // Display results
   maturityElement.textContent = money(maturity);
   principalElement.textContent = money(principal);
