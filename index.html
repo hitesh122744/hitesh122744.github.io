@@ -510,104 +510,227 @@ function calcFD(){
 
 
 
-function calcRD(){
-  let p=val('rdAmount');
-  let rate=6.7;
-  let totalMonths=60;
-  let openingDate=document.getElementById('rdOpenDate').value;
 
-  function showError(message){
-    document.getElementById('rdMaturity').textContent=message;
-    document.getElementById('rdPrincipal').textContent='₹0';
-    document.getElementById('rdInterest').textContent='₹0';
-    document.getElementById('rdInfo').textContent=message;
-    document.getElementById('rdMaturityDate').textContent='--';
+
+/* INDIA POST RD - STEP 1
+   Official maturity table calculation
+   Assumes 60 timely monthly deposits
+*/
+
+const RD_MATURITY_TABLE = [
+  {
+    from: '2019-12-12',
+    to: '2020-03-31',
+    maturityPer100: 7231.38
+  },
+  {
+    from: '2020-04-01',
+    to: '2023-03-31',
+    maturityPer100: 6969.67
+  },
+  {
+    from: '2023-04-01',
+    to: '2023-06-30',
+    maturityPer100: 7043.27
+  },
+  {
+    from: '2023-07-01',
+    to: '2023-09-30',
+    maturityPer100: 7099.08
+  },
+  {
+    from: '2023-10-01',
+    to: '9999-12-31',
+    maturityPer100: 7136.58
   }
+];
 
-  if(!Number.isFinite(p) || !Number.isInteger(p) || p<100 || p%10!==0){
-    showError('Enter a valid deposit of at least ₹100 in multiples of ₹10.');
-    return;
-  }
 
-  if(!openingDate){
-    showError('Please select an account opening date.');
-    return;
-  }
+// Convert date to YYYY-MM-DD
+function rdDateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
 
-  let parts=openingDate.split('-').map(Number);
-  let year=parts[0], month=parts[1], day=parts[2];
-  let openDate=new Date(year,month-1,day);
 
-  if(
-    parts.length!==3 ||
-    openDate.getFullYear()!==year ||
-    openDate.getMonth()!==month-1 ||
-    openDate.getDate()!==day
-  ){
-    showError('Please enter a valid opening date.');
-    return;
-  }
+// Get official maturity amount
+function rdGetOfficialMaturity(amount, openingDate) {
+  const dateKey = rdDateKey(openingDate);
 
-  let today=new Date();
-  today.setHours(0,0,0,0);
-
-  if(openDate>today){
-    showError('Future account opening dates are not allowed.');
-    return;
-  }
-
-  let targetYear=year+5;
-  let targetMonth=month-1;
-  let lastDay=new Date(targetYear,targetMonth+1,0).getDate();
-
-  let maturityDate=new Date(
-    targetYear,
-    targetMonth,
-    Math.min(day,lastDay)
+  const period = RD_MATURITY_TABLE.find(item =>
+    dateKey >= item.from && dateKey <= item.to
   );
 
-  document.getElementById('rdMaturityDate').textContent=
-    maturityDate.toLocaleDateString('en-IN');
-
-  let maturity=0;
-  let quarterlyRate=rate/400;
-
-  for(let i=1;i<=totalMonths;i++){
-    let quarters=(totalMonths-i+1)/3;
-    maturity+=p*Math.pow(1+quarterlyRate,quarters);
+  if (!period) {
+    return null;
   }
 
-  let principal=p*totalMonths;
-  let roundedMaturity=Math.round(maturity);
-  let interest=roundedMaturity-principal;
+  const exactAmount =
+    (amount / 100) * period.maturityPer100;
 
-  let dueInfo=day<=15
-    ? 'Subsequent monthly instalments are due by the 15th.'
-    : 'Subsequent monthly instalments are due by the last working day.';
-let lateText=document.getElementById('rdLateMonths').value.trim();
-let lateFee=0;
-
-if(lateText){
-  let delays=lateText.split(',').map(Number);
-if(delays.length>4){
-  showError('Maximum 4 delayed instalments are allowed.');
-  return;
+  return Math.round(exactAmount);
 }
-  if(delays.some(m=>!Number.isInteger(m)||m<1)){
-    showError('Enter valid delay months separated by commas.');
+
+
+// Calculate five-year maturity date
+function rdGetMaturityDate(openDate) {
+  const year = openDate.getFullYear() + 5;
+  const month = openDate.getMonth();
+  const day = openDate.getDate();
+
+  const lastDay = new Date(year, month + 1, 0).getDate();
+
+  return new Date(year, month, Math.min(day, lastDay));
+}
+
+
+// Main RD Calculator
+function calcRD() {
+  const amountInput = document.getElementById('rdAmount');
+  const dateInput = document.getElementById('rdOpenDate');
+
+  const p = Number(amountInput.value);
+  const dateValue = dateInput.value;
+
+  const maturityElement = document.getElementById('rdMaturity');
+  const principalElement = document.getElementById('rdPrincipal');
+  const interestElement = document.getElementById('rdInterest');
+  const infoElement = document.getElementById('rdInfo');
+  const lateInfoElement = document.getElementById('rdLateFeeInfo');
+  const dateElement = document.getElementById('rdMaturityDate');
+
+  function showError(message) {
+    maturityElement.textContent = message;
+    principalElement.textContent = '₹0';
+    interestElement.textContent = '₹0';
+    infoElement.textContent = message;
+    lateInfoElement.textContent = '';
+    dateElement.textContent = '--';
+  }
+
+  // Validate monthly deposit
+  if (
+    amountInput.value.trim() === '' ||
+    !Number.isFinite(p) ||
+    !Number.isInteger(p) ||
+    p < 100 ||
+    p % 10 !== 0
+  ) {
+    showError(
+      'Monthly deposit must be at least ₹100 and in multiples of ₹10.'
+    );
     return;
   }
 
-  lateFee=delays.reduce((sum,m)=>sum+(p/100)*m,0);
+  // Validate opening date
+  if (!dateValue) {
+    showError('Please select the account opening date.');
+    return;
+  }
+
+  const parts = dateValue.split('-').map(Number);
+
+  if (parts.length !== 3) {
+    showError('Please select a valid opening date.');
+    return;
+  }
+
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+
+  const openDate = new Date(year, month - 1, day);
+
+  if (
+    openDate.getFullYear() !== year ||
+    openDate.getMonth() !== month - 1 ||
+    openDate.getDate() !== day
+  ) {
+    showError('Please select a valid opening date.');
+    return;
+  }
+
+  // Future date validation
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (openDate > today) {
+    showError('Future opening dates are not allowed.');
+    return;
+  }
+
+  // Get official maturity
+  const maturity = rdGetOfficialMaturity(p, openDate);
+
+  if (maturity === null) {
+    showError(
+      'Official maturity data is available for accounts opened from 12 December 2019 onward.'
+    );
+    return;
+  }
+
+  // Principal and interest
+  const principal = p * 60;
+  const interest = maturity - principal;
+
+  // Maturity date
+  const maturityDate = rdGetMaturityDate(openDate);
+
+  // Display results
+  maturityElement.textContent = money(maturity);
+  principalElement.textContent = money(principal);
+  interestElement.textContent = money(interest);
+
+  dateElement.textContent =
+    maturityDate.toLocaleDateString('en-IN');
+
+  infoElement.textContent =
+    'Based on the official India Post maturity table for 60 timely monthly deposits.';
+
+  lateInfoElement.textContent =
+    'Late payments, defaults, advance deposit rebates, loans and premature closure are not included in this Step 1 calculation.';
 }
 
-document.getElementById('rdLateFeeInfo').textContent=
-  'Estimated Late Payment Fee: '+money(lateFee);
-  document.getElementById('rdMaturity').textContent=money(roundedMaturity);
-  document.getElementById('rdPrincipal').textContent=money(principal);
-  document.getElementById('rdInterest').textContent=money(interest);
-  document.getElementById('rdInfo').textContent=
-    'Estimated India Post RD maturity at '+rate+'% quarterly compounding for 60 timely monthly deposits. Actual maturity may vary due to scheme rules, late payments and rounding. '+dueInfo;
+
+// Step 1 calculation tests
+function testRDCalculation() {
+  const tests = [
+    ['2019-12-12', 100, 7231],
+    ['2020-04-01', 100, 6970],
+    ['2023-04-01', 100, 7043],
+    ['2023-07-01', 100, 7099],
+    ['2023-10-01', 100, 7137],
+    ['2023-10-01', 1000, 71366],
+    ['2023-10-01', 5000, 356829]
+  ];
+
+  let passed = 0;
+
+  tests.forEach(([dateText, amount, expected]) => {
+    const [year, month, day] = dateText.split('-').map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+    const actual = rdGetOfficialMaturity(amount, date);
+
+    if (actual === expected) {
+      passed++;
+      console.log('PASS:', dateText, amount, actual);
+    } else {
+      console.error(
+        'FAIL:',
+        dateText,
+        amount,
+        'Expected:', expected,
+        'Actual:', actual
+      );
+    }
+  });
+
+  console.log(passed + '/' + tests.length + ' tests passed');
 }
 
 
