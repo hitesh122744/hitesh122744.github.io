@@ -542,7 +542,36 @@ const RD_MATURITY_TABLE = [
     maturityPer100: 7136.58
   }
 ];
+// General India Post working day check
+// Sunday is excluded. Local postal holidays may vary.
+// Official India Post All India Holidays - 2026
+const RD_POST_OFFICE_HOLIDAYS = [
+    '2026-01-26',
+    '2026-03-21',
+    '2026-03-31',
+    '2026-04-03',
+    '2026-05-01',
+    '2026-05-27',
+    '2026-06-26',
+    '2026-08-15',
+    '2026-08-26',
+    '2026-10-02',
+    '2026-10-20',
+    '2026-11-08',
+    '2026-11-24',
+    '2026-12-25'
+];
 
+// Check India Post working day
+// Sunday and official holidays are excluded.
+// Saturdays remain working days.
+function rdIsWorkingDay(date) {
+    const day = date.getDay();
+    const dateKey = rdDateKey(date);
+
+    return day !== 0 &&
+        !RD_POST_OFFICE_HOLIDAYS.includes(dateKey);
+}
 
 // Convert date to YYYY-MM-DD
 function rdDateKey(date) {
@@ -694,8 +723,8 @@ const firstDueDate = openDate.getDate() <= 15
       0
     );
 
-// Move Sunday deadline to previous working day
-while (firstDueDate.getDay() === 0) {
+// Move deadline to previous working day
+while (!rdIsWorkingDay(firstDueDate)) {
   firstDueDate.setDate(firstDueDate.getDate() - 1);
 }
 
@@ -715,6 +744,8 @@ ratePeriod.annualRate +
 
   lateInfoElement.textContent =
     'Late payments, defaults, advance deposit rebates, loans and premature closure are not included in this Step 1 calculation.';
+firstDueElement.textContent +=
+  '\nNext instalment due date is indicative. Actual due date may vary due to local Post Office holidays.';
 }
 
 
