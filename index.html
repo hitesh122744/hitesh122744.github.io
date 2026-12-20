@@ -665,7 +665,11 @@ function calcRD() {
     );
     return;
   }
+const dateKey = rdDateKey(openDate);
 
+const ratePeriod = RD_MATURITY_TABLE.find(item =>
+  dateKey >= item.from && dateKey <= item.to
+);
   // Principal and interest
   const principal = p * 60;
   const interest = maturity - principal;
@@ -682,7 +686,9 @@ function calcRD() {
     maturityDate.toLocaleDateString('en-IN');
 
   infoElement.textContent =
-    'Based on the official India Post maturity table for 60 timely monthly deposits.';
+'Applied annual interest rate: ' +
+ratePeriod.annualRate +
+'% (quarterly compounded). Based on official India Post rates.';
 
   lateInfoElement.textContent =
     'Late payments, defaults, advance deposit rebates, loans and premature closure are not included in this Step 1 calculation.';
