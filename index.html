@@ -316,7 +316,11 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
     <p class="hint">
   Maturity Date:
   <strong id="rdMaturityDate">--</strong>
-  </p>
+</p>
+<p class="hint">
+  Next Instalment Due Date:
+  <strong id="rdFirstDueDate">--</strong>
+</p>
   </div>
 </section>  
 <p class="note">
@@ -595,7 +599,7 @@ function calcRD() {
   const infoElement = document.getElementById('rdInfo');
   const lateInfoElement = document.getElementById('rdLateFeeInfo');
   const dateElement = document.getElementById('rdMaturityDate');
-
+  const firstDueElement = document.getElementById('rdFirstDueDate');
   function showError(message) {
     maturityElement.textContent = message;
     principalElement.textContent = '₹0';
@@ -603,6 +607,7 @@ function calcRD() {
     infoElement.textContent = message;
     lateInfoElement.textContent = '';
     dateElement.textContent = '--';
+    firstDueElement.textContent = '--';
   }
 
   // Validate monthly deposit
@@ -676,7 +681,9 @@ const ratePeriod = RD_MATURITY_TABLE.find(item =>
 
   // Maturity date
   const maturityDate = rdGetMaturityDate(openDate);
-
+  const firstDueDate = openDate.getDate() <= 15
+  ? new Date(openDate.getFullYear(), openDate.getMonth() + 1, 15)
+  : new Date(openDate.getFullYear(), openDate.getMonth() + 2, 0);
   // Display results
   maturityElement.textContent = money(maturity);
   principalElement.textContent = money(principal);
@@ -684,7 +691,8 @@ const ratePeriod = RD_MATURITY_TABLE.find(item =>
 
   dateElement.textContent =
     maturityDate.toLocaleDateString('en-IN');
-
+firstDueElement.textContent =
+  firstDueDate.toLocaleDateString('en-IN');
   infoElement.textContent =
 'Applied annual interest rate: ' +
 ratePeriod.annualRate +
