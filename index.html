@@ -695,10 +695,8 @@ const firstDueDate = openDate.getDate() <= 15
     );
 
 // Move Sunday deadline to previous working day
-if (openDate.getDate() > 15) {
-  while (firstDueDate.getDay() === 0) {
-    firstDueDate.setDate(firstDueDate.getDate() - 1);
-  }
+while (firstDueDate.getDay() === 0) {
+  firstDueDate.setDate(firstDueDate.getDate() - 1);
 }
 
   // Display results
