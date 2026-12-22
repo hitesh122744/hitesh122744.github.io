@@ -822,7 +822,7 @@ calcRD();
 ['fdAmount','fdRate','fdYears','fdMonths'].forEach(id=>document.getElementById(id).addEventListener('input',calcFD));
 document.getElementById('fdPayout').addEventListener('change',calcFD);
 document.getElementById('rdAmount').addEventListener('input',calcRD);
-
+document.getElementById('rdOpenDate').addEventListener('change', calcRD);
 </script>
 </body>
 </html>
