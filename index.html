@@ -727,7 +727,7 @@ const firstDueDate = openDate.getDate() <= 15
 while (!rdIsWorkingDay(firstDueDate)) {
   firstDueDate.setDate(firstDueDate.getDate() - 1);
 }
-
+rdBuildInstalmentTracker(openDate);
   // Display results
   maturityElement.textContent = money(maturity);
   principalElement.textContent = money(principal);
