@@ -288,7 +288,7 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 
 <div class="field">
   <label for="rdOpenDate">Account Opening Date</label>
-  <input type="date" id="rdOpenDate" required onchange="alert('DATE VALUE: ' + this.value)">
+  <input type="date" id="rdOpenDate" required 
 <p class="hint">Select the actual account opening date. Future dates are not allowed.</p>
 </div>
 <!-- Late payment features will be added in Step 4 and Step 5 -->
@@ -655,7 +655,7 @@ function calcRD() {
 
   // Validate opening date
   if (!dateValue) {
-    showError('DEBUG Date Value: ' + JSON.stringify(dateValue));
+    showError('Please select the account opening date.');
     return;
   }
 
