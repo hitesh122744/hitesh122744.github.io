@@ -288,8 +288,8 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
 
 <div class="field">
   <label for="rdOpenDate">Account Opening Date</label>
-  <input type="date" id="rdOpenDate" required onchange="calcRD()">
-<p class="hint">Select the actual account opening date. Future dates are not allowed.</p>
+  <input type="date" id="rdOpenDate" required>
+  <p class="hint">Select the actual account opening date. Future dates are not allowed.</p>
 </div>
 <!-- Late payment features will be added in Step 4 and Step 5 -->
 
@@ -621,8 +621,8 @@ function calcRD() {
 
   const p = Number(amountInput.value);
   const dateValue = dateInput.value;
-  console.log('RD Amount:', amountInput.value, 'Parsed:', p);
-  alert('DATE VALUE: ' + dateInput.value);
+  
+  
   const maturityElement = document.getElementById('rdMaturity');
   const principalElement = document.getElementById('rdPrincipal');
   const interestElement = document.getElementById('rdInterest');
@@ -728,7 +728,7 @@ const firstDueDate = openDate.getDate() <= 15
 while (!rdIsWorkingDay(firstDueDate)) {
   firstDueDate.setDate(firstDueDate.getDate() - 1);
 }
-rdBuildInstalmentTracker(openDate);
+
   // Display results
   maturityElement.textContent = money(maturity);
   principalElement.textContent = money(principal);
