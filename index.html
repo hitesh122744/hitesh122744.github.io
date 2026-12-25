@@ -291,7 +291,27 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
   <input type="date" id="rdOpenDate" required>
   <p class="hint">Select the actual account opening date. Future dates are not allowed.</p>
 </div>
-<!-- Late payment features will be added in Step 4 and Step 5 -->
+<div class="field">
+  <label for="rdLateMonths">Missed Instalments</label>
+  <input type="number" id="rdLateMonths" value="0" min="0" max="60" step="1">
+  <p class="hint">Enter the number of missed monthly instalments.</p>
+</div>
+<div class="field">
+    <label for="rdFourthDefaultDate">Date of 4th Default</label>
+    <input type="date" id="rdFourthDefaultDate">
+    <p class="hint">Select the date when the fourth instalment was missed.</p>
+</div>
+  <div class="field">
+  <label for="rdDefaultOption">Missed Installment Option</label>
+  <select id="rdDefaultOption">
+    <option value="fee">Pay Default Fee</option>
+    <option value="extend">Extend Maturity</option>
+  </select>
+  <p class="hint">
+    Choose how you want to handle missed installments.
+  </p>
+  </div>
+  <!-- Late payment features will be added in Step 4 and Step 5 -->
 
 
 
@@ -618,10 +638,12 @@ function rdGetMaturityDate(openDate) {
 function calcRD() {
   const amountInput = document.getElementById('rdAmount');
   const dateInput = document.getElementById('rdOpenDate');
-
+  const lateMonthsInput = document.getElementById('rdLateMonths');
+  const fourthDefaultDateInput = document.getElementById('rdFourthDefaultDate');
+  const fourthDefaultDate = fourthDefaultDateInput.value;
   const p = Number(amountInput.value);
   const dateValue = dateInput.value;
-  
+  const lateMonths = Number(lateMonthsInput.value) || 0;
   
   const maturityElement = document.getElementById('rdMaturity');
   const principalElement = document.getElementById('rdPrincipal');
@@ -639,7 +661,20 @@ function calcRD() {
     dateElement.textContent = '--';
     firstDueElement.textContent = '--';
   }
-
+// Validate missed instalments
+if (
+    !Number.isInteger(lateMonths) ||
+    lateMonths < 0 ||
+    lateMonths > 60
+) {
+    showError('Missed instalments must be between 0 and 60.');
+    return;
+}
+  // Validate fourth default date
+if (lateMonths >= 4 && !fourthDefaultDate) {
+    showError('Please select the fourth default date.');
+    return;
+}
   // Validate monthly deposit
   if (
     amountInput.value.trim() === '' ||
@@ -690,7 +725,29 @@ function calcRD() {
     showError('Future opening dates are not allowed.');
     return;
   }
+// Validate fourth default date
+if (lateMonths >= 4) {
+  const fourthParts = fourthDefaultDate.split('-').map(Number);
+if (fourthParts.length !== 3) {
+  
+    showError('Please select a valid fourth default date.');
+    return;
+  }
 
+  const [y, m, d] = fourthParts;
+  const fourthDate = new Date(y, m - 1, d);
+
+  if (
+    fourthDate.getFullYear() !== y ||
+    fourthDate.getMonth() !== m - 1 ||
+    fourthDate.getDate() !== d ||
+    fourthDate <= openDate ||
+    fourthDate > today
+  ) {
+    showError('Please select a valid fourth default date after account opening and not in the future.');
+    return;
+  }
+}
   // Get official maturity
   const maturity = rdGetOfficialMaturity(p, openDate);
 
@@ -824,6 +881,9 @@ document.getElementById('fdPayout').addEventListener('change',calcFD);
 document.getElementById('rdAmount').addEventListener('input',calcRD);
 document.getElementById('rdOpenDate').addEventListener('change', calcRD);
 document.getElementById('rdOpenDate').addEventListener('input', calcRD);
+document.getElementById('rdLateMonths').addEventListener('input', calcRD);
+document.getElementById('rdFourthDefaultDate').addEventListener('change', calcRD);
+document.getElementById('rdDefaultOption').addEventListener('change', calcRD);
 </script>
 </body>
 </html>
