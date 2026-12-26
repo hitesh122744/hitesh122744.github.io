@@ -301,6 +301,25 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
     <input type="date" id="rdFourthDefaultDate">
     <p class="hint">Select the date when the fourth instalment was missed.</p>
 </div>
+<div class="field">
+    <label for="rdFirstMissedDate">
+        Date of First Missed Instalment
+    </label>
+    <input type="date" id="rdFirstMissedDate">
+    <p class="hint">
+        Select the first missed instalment date.
+    </p>
+</div>
+
+<div class="field">
+    <label for="rdPaymentDate">
+        Expected Payment Date
+    </label>
+    <input type="date" id="rdPaymentDate">
+    <p class="hint">
+        Select the date when you plan to pay overdue instalments.
+    </p>
+</div>
   <div class="field">
   <label for="rdDefaultOption">Missed Installment Option</label>
   <select id="rdDefaultOption">
@@ -310,6 +329,15 @@ footer{text-align:center;padding:25px 15px;color:#64748b;font-size:13px}
   <p class="hint">
     Choose how you want to handle missed installments.
   </p>
+ <p class="hint">
+    Total Default Fee:
+    <strong id="rdDefaultFee">₹0</strong>
+</p>
+
+<p class="hint">
+    Total Payable Amount:
+    <strong id="rdTotalPayable">₹0</strong>
+</p>
   </div>
   <!-- Late payment features will be added in Step 4 and Step 5 -->
 
@@ -641,6 +669,14 @@ function calcRD() {
   const lateMonthsInput = document.getElementById('rdLateMonths');
   const fourthDefaultDateInput = document.getElementById('rdFourthDefaultDate');
   const fourthDefaultDate = fourthDefaultDateInput.value;
+ const firstMissedDateInput =
+    document.getElementById('rdFirstMissedDate');
+
+const paymentDateInput =
+    document.getElementById('rdPaymentDate');
+
+const firstMissedDateValue = firstMissedDateInput.value;
+const paymentDateValue = paymentDateInput.value;
   const p = Number(amountInput.value);
   const dateValue = dateInput.value;
   const lateMonths = Number(lateMonthsInput.value) || 0;
@@ -663,15 +699,52 @@ function calcRD() {
   }
 // Validate missed instalments
 if (
-    !Number.isInteger(lateMonths) ||
-    lateMonths < 0 ||
-    lateMonths > 60
+  !Number.isInteger(lateMonths) ||
+  lateMonths < 0 ||
+  lateMonths > 60
 ) {
-    showError('Missed instalments must be between 0 and 60.');
-    return;
+  showError('Missed instalments must be between 0 and 60.');
+  return;
 }
+// Validate missed instalment and payment dates
+if (lateMonths > 0) {
+    if (!firstMissedDateValue || !paymentDateValue) {
+        showError('Please select first missed instalment date and payment date.');
+        return;
+    }
+
+    const [fy, fm, fd] = firstMissedDateValue.split('-').map(Number);
+    const [py, pm, pd] = paymentDateValue.split('-').map(Number);
+
+    const firstMissedDate = new Date(fy, fm - 1, fd);
+    const paymentDate = new Date(py, pm - 1, pd);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (
+        firstMissedDate.getFullYear() !== fy ||
+        firstMissedDate.getMonth() !== fm - 1 ||
+        firstMissedDate.getDate() !== fd ||
+        firstMissedDate <= openDate
+    ) {
+        showError('Please select a valid first missed instalment date.');
+        return;
+    }
+
+    if (
+        paymentDate.getFullYear() !== py ||
+        paymentDate.getMonth() !== pm - 1 ||
+        paymentDate.getDate() !== pd ||
+        paymentDate < firstMissedDate ||
+        paymentDate > today
+    ) {
+        showError('Please select a valid payment date.');
+        return;
+    }
+}  
   // Validate fourth default date
-if (lateMonths >= 4 && !fourthDefaultDate) {
+if (lateMonths > 4 && !fourthDefaultDate) {
     showError('Please select the fourth default date.');
     return;
 }
@@ -726,7 +799,7 @@ if (lateMonths >= 4 && !fourthDefaultDate) {
     return;
   }
 // Validate fourth default date
-if (lateMonths >= 4) {
+if (lateMonths > 4) {
   const fourthParts = fourthDefaultDate.split('-').map(Number);
 if (fourthParts.length !== 3) {
   
@@ -747,6 +820,17 @@ if (fourthParts.length !== 3) {
     showError('Please select a valid fourth default date after account opening and not in the future.');
     return;
   }
+// Validate two-month revival period
+const monthsSinceFourthDefault =
+  (today.getFullYear() - fourthDate.getFullYear()) * 12 +
+  (today.getMonth() - fourthDate.getMonth());
+
+if (monthsSinceFourthDefault > 2) {
+  showError(
+    'Revival is allowed only within two months from the month of fourth default.'
+  );
+  return;
+}
 }
   // Get official maturity
   const maturity = rdGetOfficialMaturity(p, openDate);
@@ -767,8 +851,37 @@ const ratePeriod = RD_MATURITY_TABLE.find(item =>
   const interest = maturity - principal;
 
   // Maturity date
-  const maturityDate = rdGetMaturityDate(openDate);
-  
+  const baseMaturityDate = rdGetMaturityDate(openDate);
+const maturityDate = new Date(baseMaturityDate);
+
+if (
+  lateMonths > 0 &&
+  lateMonths <= 4 &&
+  document.getElementById('rdDefaultOption').value === 'extend'
+) {
+  const originalDay = maturityDate.getDate();
+  maturityDate.setDate(1);
+  maturityDate.setMonth(maturityDate.getMonth() + lateMonths);
+
+  const lastDay = new Date(
+    maturityDate.getFullYear(),
+    maturityDate.getMonth() + 1,
+    0
+  ).getDate();
+
+  maturityDate.setDate(Math.min(originalDay, lastDay));
+}
+// Calculate official default fee
+let defaultFee = 0;
+
+const defaultOption =
+    document.getElementById('rdDefaultOption').value;
+
+if (lateMonths > 0) {
+    if (lateMonths > 4 || defaultOption === 'fee') {
+        defaultFee = Math.round((p / 100) * lateMonths);
+    }
+}  
 const firstDueDate = openDate.getDate() <= 15
   ? new Date(
       openDate.getFullYear(),
@@ -884,6 +997,8 @@ document.getElementById('rdOpenDate').addEventListener('input', calcRD);
 document.getElementById('rdLateMonths').addEventListener('input', calcRD);
 document.getElementById('rdFourthDefaultDate').addEventListener('change', calcRD);
 document.getElementById('rdDefaultOption').addEventListener('change', calcRD);
+document.getElementById('rdFirstMissedDate').addEventListener('change', calcRD);
+document.getElementById('rdPaymentDate').addEventListener('change', calcRD);
 </script>
 </body>
 </html>
