@@ -903,7 +903,11 @@ while (!rdIsWorkingDay(firstDueDate)) {
   maturityElement.textContent = money(maturity);
   principalElement.textContent = money(principal);
   interestElement.textContent = money(interest);
+document.getElementById('rdDefaultFee').textContent =
+    money(defaultFee);
 
+document.getElementById('rdTotalPayable').textContent =
+    money((p * lateMonths) + defaultFee);
   dateElement.textContent =
     maturityDate.toLocaleDateString('en-IN');
 firstDueElement.textContent =
