@@ -727,7 +727,7 @@ if (lateMonths > 0) {
         firstMissedDate.getFullYear() !== fy ||
         firstMissedDate.getMonth() !== fm - 1 ||
         firstMissedDate.getDate() !== fd ||
-        firstMissedDate <= openDate
+        firstMissedDate <= new Date(dateValue + 'T00:00:00')
     ) {
         showError('Please select a valid first missed instalment date.');
         return;
