@@ -644,13 +644,44 @@ const RD_POST_OFFICE_HOLIDAYS = [
 // Check India Post working day
 // Sunday and official holidays are excluded.
 // Saturdays remain working days.
+
+const RD_CIRCLE_HOLIDAYS = {
+    "andhra-pradesh": [],
+    "assam": [],
+    "bihar": [],
+    "chhattisgarh": [],
+    "delhi": [],
+    "gujarat": [],
+    "haryana": [],
+    "himachal-pradesh": [],
+    "jammu-kashmir": [],
+    "jharkhand": [],
+    "karnataka": [],
+    "kerala": [],
+    "madhya-pradesh": [],
+    "maharashtra": [],
+    "north-east": [],
+    "odisha": [],
+    "punjab": [],
+    "rajasthan": [],
+    "tamil-nadu": [],
+    "telangana": [],
+    "uttar-pradesh": [],
+    "uttarakhand": [],
+    "west-bengal": []
+};
+
 function rdIsWorkingDay(date) {
     const day = date.getDay();
     const dateKey = rdDateKey(date);
+    const circle = document.getElementById('rdPostalCircle').value;
+    const circleHolidays = RD_CIRCLE_HOLIDAYS[circle] || [];
 
     return day !== 0 &&
-        !RD_POST_OFFICE_HOLIDAYS.includes(dateKey);
+        !RD_POST_OFFICE_HOLIDAYS.includes(dateKey) &&
+        !circleHolidays.includes(dateKey);
 }
+
 
 // Convert date to YYYY-MM-DD
 function rdDateKey(date) {
